@@ -36,7 +36,7 @@ const last = (box, t) => [...box.msgs].reverse().find(m => m.t === t);
   console.log('房主收到 peer:', JSON.stringify(last(host, 'peer')));
 
   // 客机按键上行
-  guest.ws.send(JSON.stringify({ t: 'k', d: ['ArrowRight', 'KeyJ'] }));
+  guest.ws.send(JSON.stringify({ t: 'k', d: ['ArrowRight', 'Digit1'] }));
   await wait(100);
   console.log('房主收到按键:', JSON.stringify(last(host, 'k')));
 

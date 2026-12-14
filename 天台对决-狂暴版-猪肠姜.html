@@ -85,8 +85,8 @@ article p{margin:1cqw 0;line-height:1.65}
 <button id="start"><i></i><b>开始对战</b><span>ENTER</span></button>
 <button id="mode" title="切换对手（C 键）">双人对战</button>
 <button id="choose" class="pick" hidden><b>Q</b>选角</button>
-<button id="peek" class="pick" hidden><b>H</b><span>预览必杀</span></button>
-<button id="rightPeek" class="pick" hidden><b>L</b><span>预览必杀</span></button>
+<button id="peek" class="pick" hidden><b>L</b><span>预览必杀</span></button>
+<button id="rightPeek" class="pick" hidden><b>3</b><span>预览必杀</span></button>
 <section id="selection" aria-label="角色选择" hidden>
  <button id="exitSelect" class="command"><kbd>ESC</kbd>返回首页</button>
  <button id="changeMode" class="command"><kbd>C</kbd><span>双人对战</span></button>
@@ -102,12 +102,12 @@ article p{margin:1cqw 0;line-height:1.65}
 <article role="dialog" aria-modal="true" aria-labelledby="title">
 <h1 id="title">操作说明</h1>
 <table><tr><th>角色</th><th>移动</th><th>跳跃</th><th>防御</th><th>拳</th><th>腿</th><th>必杀</th></tr>
-<tr><td id="leftName">鹿鸽</td><td>A D</td><td>W</td><td>S</td><td>F</td><td>G</td><td>H</td></tr>
-<tr><td id="rightName">奶龙</td><td>← →</td><td>↑</td><td>↓</td><td>J</td><td>K</td><td>L</td></tr></table>
+<tr><td id="leftName">鹿鸽</td><td>A D</td><td>W</td><td>S</td><td>J</td><td>K</td><td>L</td></tr>
+<tr><td id="rightName">奶龙</td><td>← →</td><td>↑</td><td>↓</td><td>1</td><td>2</td><td>3</td></tr></table>
 <p><em>先胜两局</em>　每人 200 体力，每局 60 秒，超时体力多者胜。<br>
 <em>连续技</em>　直拳命中后快按拳或腿追击，跳起攻击可飞踢。<br>
 <em>格挡</em>　按住防御减伤，在命中前一瞬防御可完美格挡。<br>
-<em>必杀</em>　满能量按 H 或 L 打断连击，浮空时落地即放。<br>
+<em>必杀</em>　满能量按 L 或 3 打断连击，浮空时落地即放。<br>
 <em>次数</em>　每人每回合一次，奶龙可在能量攒满后再次释放。<br>
 <em>霸体</em>　释放后 0.4 秒内不会被打断或击退，仍会扣血。<br>
 <span id="skills"></span><br><span id="details"></span>
@@ -137,7 +137,7 @@ const roster=[
 let picks=[0,2],names=[];
 const colors=['#4ee9ff','#ff8545'],dark=['#105bd5','#da341f'];
 const playerTag=i=>i&&bot?'CPU':(i+1)+'P';
-const keys=[['KeyA','KeyD','KeyW','KeyS','KeyF','KeyG','KeyH'],['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyJ','KeyK','KeyL']];
+const keys=[['KeyA','KeyD','KeyW','KeyS','KeyJ','KeyK','KeyL'],['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Digit1','Digit2','Digit3']];
 const held=new Set(),pressed=new Set();
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), sign=Math.sign;
 const ZHU_SEQ=['zhu1','zhu2'];let zhuSeq=null;
@@ -504,7 +504,7 @@ function advance(p,o,dt){
  const cpu=bot&&p.i===1;
  const remote=(typeof NETROLE!=='undefined'&&NETROLE==='host'&&p.i===1&&NETC&&NETC.open);
  const down=k=>cpu?aiKeys.includes(k):(remote?NETKEYS.has(keys[1][k]):held.has(keys[p.i][k]));
- const tap=k=>cpu?aiTap.includes(k):(remote?NETKEYS.has(keys[1][k]):pressed.has(keys[p.i][k]));
+ const tap=k=>cpu?aiTap.includes(k):(pressed.has(keys[p.i][k]));
  const direction=Number(down(1))-Number(down(0));
  for(const k of ['stun','block','flash','life','land','chain','link','noteT','freeze','slow','yaruGlow'])p[k]=Math.max(0,p[k]-dt);
  p.trail=Math.max(p.hp,p.trail-MAX_HP*.20*dt);
@@ -951,7 +951,7 @@ function controls(){
   let x=i?845:36,c=colors[i];
   text(i&&bot?'CPU':(i+1)+'P',x+20,772,28,c,0,'center',1);
   x+=56;
-  const groups=[['AD','左右','移动'],['W','上','跳'],['S','下','防'],['F','J','拳'],['G','K','腿'],['H','L','必杀']];
+  const groups=[['AD','左右','移动'],['W','上','跳'],['S','下','防'],['J','1','拳'],['K','2','腿'],['L','3','必杀']];
   let idx=0;
   for(const g of groups){
    for(let key of g[i]){
@@ -1722,8 +1722,8 @@ function drawSpellTimer(p){
  const col=p.ride<=240?gold:FAN.mint;
  cut(42,151,432,60,7,ink);cut(46,155,424,52,5,'#082738');
  star(70,176,12,col);
- text((p.i?'J':'F')+' 魔法弹',92,176,23,paper,2,'left',1);
- text((p.i?'K':'G')+' 扫帚摆尾',208,176,23,paper,2,'left',1);
+ text((p.i?'1':'J')+' 魔法弹',92,176,23,paper,2,'left',1);
+ text((p.i?'2':'K')+' 扫帚摆尾',208,176,23,paper,2,'left',1);
  text(seconds+' 秒',450,176,24,col,2,'right',1);
  rect(51,199,Math.ceil(414*p.ride/FAN.duration),5,col);
  ctx.restore();
@@ -1959,8 +1959,8 @@ function selectInput(k){
  else if(k==='Enter'||k==='Space')launchMatch();
  else if(k==='KeyA'||k==='KeyD')pick(0,draft[0]+(k==='KeyA'?-1:1));
  else if(k==='ArrowLeft'||k==='ArrowRight')pick(1,draft[1]+(k==='ArrowLeft'?-1:1));
- else if(k==='KeyF'||k==='KeyJ')confirmPick(Number(k==='KeyJ'));
- else if(k==='KeyH'||k==='KeyL')audition(Number(k==='KeyL'));
+ else if(k==='KeyJ'||k==='Digit1')confirmPick(Number(k==='Digit1'));
+ else if(k==='KeyL'||k==='Digit3')audition(Number(k==='Digit3'));
 }
 function initSelect(){
  for(let side=0;side<2;side++){
@@ -1974,8 +1974,8 @@ function initSelect(){
   const hints=document.createElement('div');
   hints.className='hints';
   hints.innerHTML='<span><kbd>'+(side?'←':'A')+'</kbd><kbd>'+(side?'→':'D')+'</kbd>切换</span>'+
-   '<button><kbd>'+(side?'J':'F')+'</kbd><span id="lock'+side+'">确认</span></button>'+
-   '<button><kbd>'+(side?'L':'H')+'</kbd><span id="listen'+side+'">试听</span></button>';
+   '<button><kbd>'+(side?'1':'J')+'</kbd><span id="lock'+side+'">确认</span></button>'+
+   '<button><kbd>'+(side?'3':'L')+'</kbd><span id="listen'+side+'">试听</span></button>';
   hints.querySelectorAll('button').forEach((btn,j)=>btn.onclick=()=>{
    unlock();btn.blur();if(j)audition(side);else confirmPick(side);
   });
@@ -2176,7 +2176,7 @@ initSelect();
 for(let [id,fn] of Object.entries({start,mode,choose:enterSelect,peek:()=>previewSpecial(0),rightPeek:()=>previewSpecial(1),exitSelect,changeMode:mode,repick:enterSelect,audio:toggleSound,help:pause,resume:pause,back:()=>{setup(true);sync()},reset:()=>{setup();sync()},full})){
  $(id).onclick=()=>{if(!loaded)return;unlock();$(id).blur();fn()}
 }
-const valid=keys.flat(),aliases={Numpad1:'KeyJ',Numpad2:'KeyK',Numpad3:'KeyL',NumpadEnter:'Enter'};
+const valid=keys.flat(),aliases={Numpad1:'Digit1',Numpad2:'Digit2',Numpad3:'Digit3',NumpadEnter:'Enter'};
 window.addEventListener('keydown',e=>{
  if(!loaded||e.altKey||e.ctrlKey||e.metaKey)return;
  let k=aliases[e.code]||e.code;
@@ -2189,7 +2189,7 @@ window.addEventListener('keydown',e=>{
  else if(phase==='select')selectInput(k);
  else if(k==='Escape'||k==='KeyP')pause();
  else if(k==='KeyQ'&&(phase==='home'||phase==='result'||paused))enterSelect();
- else if((k==='KeyH'||k==='KeyL')&&phase==='home')previewSpecial(Number(k==='KeyL'));
+ else if((k==='KeyL'||k==='Digit3')&&phase==='home')previewSpecial(Number(k==='Digit3'));
  else if(k==='Enter'||k==='Space')start();
  else if(!paused&&(phase==='intro'||phase==='play')){
   held.add(k);if(phase==='play')pressed.add(k)
@@ -2909,8 +2909,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 let NETP=null,NETC=null,NETROLE=null,NETCODE='',NETRTT=0,NETKEYS=new Set();
 function netSendKeys(){try{if(NETC&&NETC.open)NETC.send({t:'k',d:[...NETKEYS]})}catch(e){}}
 window.netSendKeys=netSendKeys;
-addEventListener('keydown',e=>{if(NETROLE==='guest'&&e.code){NETKEYS.add(e.code);netSendKeys()}});
-addEventListener('keyup',e=>{if(NETROLE==='guest'&&e.code){NETKEYS.delete(e.code);netSendKeys()}});
+addEventListener('keydown',e=>{if(NETROLE==='guest'&&e.code){const k=aliases[e.code]||e.code;if(keys[1].includes(k)){NETKEYS.add(k);netSendKeys()}}});
+addEventListener('keyup',e=>{if(NETROLE==='guest'&&e.code){NETKEYS.delete(aliases[e.code]||e.code);netSendKeys()}});
 
 const NET_STYLE=`#netpanel,#netpanel *{box-sizing:border-box!important;position:static!important;float:none!important;margin:0!important;font-family:'Microsoft YaHei',sans-serif}
 #netbtn{position:fixed;right:16px;bottom:16px;z-index:120;padding:10px 16px;border-radius:10px;
@@ -2986,7 +2986,11 @@ function netHost(){
       if(!d)return;
       if(d.t==='ping')c.send({t:'pong',s:d.s});
       else if(d.t==='pong')NETRTT=Math.round(performance.now()-d.s);
-      else if(d.t==='k')NETKEYS=new Set(d.d||[]);
+      else if(d.t==='k'){
+        const next=new Set((d.d||[]).filter(k=>keys[1].includes(k)));
+        for(const k of next)if(!NETKEYS.has(k)&&phase==='play')pressed.add(k);
+        NETKEYS=next;
+      }
       else if(d.t==='s'){try{netApply(d.d)}catch(e){}}
     });
     c.on('close',()=>{NETC=null;netSay('对方已断开')});

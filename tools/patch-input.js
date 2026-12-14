@@ -53,7 +53,7 @@ n = n.replace(`    case 'k':
 must(n, '/* ── 房主：50Hz 快照 ── */');
 n = n.replace('/* ── 房主：50Hz 快照 ── */',
 `/* ── 选角：客机按键只驱动 2P ── */
-const SEL_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'KeyJ', 'KeyL']);
+const SEL_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'Digit1', 'Digit3']);
 function guestSelectKey(k) {
   if (!SEL_KEYS.has(k)) return;
   if (typeof selectInput !== 'function') return;

@@ -19,7 +19,7 @@ const roster=[
 let picks=[0,2],names=[];
 const colors=['#4ee9ff','#ff8545'],dark=['#105bd5','#da341f'];
 const playerTag=i=>i&&bot?'CPU':(i+1)+'P';
-const keys=[['KeyA','KeyD','KeyW','KeyS','KeyF','KeyG','KeyH'],['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyJ','KeyK','KeyL']];
+const keys=[['KeyA','KeyD','KeyW','KeyS','KeyJ','KeyK','KeyL'],['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Digit1','Digit2','Digit3']];
 const held=new Set(),pressed=new Set();
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), sign=Math.sign;
 const ZHU_SEQ=['zhu1','zhu2'];let zhuSeq=null;
@@ -852,7 +852,7 @@ function controls(){
   let x=i?845:36,c=colors[i];
   text(i&&bot?'CPU':(i+1)+'P',x+20,772,28,c,0,'center',1);
   x+=56;
-  const groups=[['AD','左右','移动'],['W','上','跳'],['S','下','防'],['F','J','拳'],['G','K','腿'],['H','L','必杀']];
+  const groups=[['AD','左右','移动'],['W','上','跳'],['S','下','防'],['J','1','拳'],['K','2','腿'],['L','3','必杀']];
   let idx=0;
   for(const g of groups){
    for(let key of g[i]){
@@ -1623,8 +1623,8 @@ function drawSpellTimer(p){
  const col=p.ride<=240?gold:FAN.mint;
  cut(42,151,432,60,7,ink);cut(46,155,424,52,5,'#082738');
  star(70,176,12,col);
- text((p.i?'J':'F')+' 魔法弹',92,176,23,paper,2,'left',1);
- text((p.i?'K':'G')+' 扫帚摆尾',208,176,23,paper,2,'left',1);
+ text((p.i?'1':'J')+' 魔法弹',92,176,23,paper,2,'left',1);
+ text((p.i?'2':'K')+' 扫帚摆尾',208,176,23,paper,2,'left',1);
  text(seconds+' 秒',450,176,24,col,2,'right',1);
  rect(51,199,Math.ceil(414*p.ride/FAN.duration),5,col);
  ctx.restore();
@@ -1860,8 +1860,8 @@ function selectInput(k){
  else if(k==='Enter'||k==='Space')launchMatch();
  else if(k==='KeyA'||k==='KeyD')pick(0,draft[0]+(k==='KeyA'?-1:1));
  else if(k==='ArrowLeft'||k==='ArrowRight')pick(1,draft[1]+(k==='ArrowLeft'?-1:1));
- else if(k==='KeyF'||k==='KeyJ')confirmPick(Number(k==='KeyJ'));
- else if(k==='KeyH'||k==='KeyL')audition(Number(k==='KeyL'));
+ else if(k==='KeyJ'||k==='Digit1')confirmPick(Number(k==='Digit1'));
+ else if(k==='KeyL'||k==='Digit3')audition(Number(k==='Digit3'));
 }
 function initSelect(){
  for(let side=0;side<2;side++){
@@ -1875,8 +1875,8 @@ function initSelect(){
   const hints=document.createElement('div');
   hints.className='hints';
   hints.innerHTML='<span><kbd>'+(side?'←':'A')+'</kbd><kbd>'+(side?'→':'D')+'</kbd>切换</span>'+
-   '<button><kbd>'+(side?'J':'F')+'</kbd><span id="lock'+side+'">确认</span></button>'+
-   '<button><kbd>'+(side?'L':'H')+'</kbd><span id="listen'+side+'">试听</span></button>';
+   '<button><kbd>'+(side?'1':'J')+'</kbd><span id="lock'+side+'">确认</span></button>'+
+   '<button><kbd>'+(side?'3':'L')+'</kbd><span id="listen'+side+'">试听</span></button>';
   hints.querySelectorAll('button').forEach((btn,j)=>btn.onclick=()=>{
    unlock();btn.blur();if(j)audition(side);else confirmPick(side);
   });
@@ -2077,7 +2077,7 @@ initSelect();
 for(let [id,fn] of Object.entries({start,mode,choose:enterSelect,peek:()=>previewSpecial(0),rightPeek:()=>previewSpecial(1),exitSelect,changeMode:mode,repick:enterSelect,audio:toggleSound,help:pause,resume:pause,back:()=>{setup(true);sync()},reset:()=>{setup();sync()},full})){
  $(id).onclick=()=>{if(!loaded)return;unlock();$(id).blur();fn()}
 }
-const valid=keys.flat(),aliases={Numpad1:'KeyJ',Numpad2:'KeyK',Numpad3:'KeyL',NumpadEnter:'Enter'};
+const valid=keys.flat(),aliases={Numpad1:'Digit1',Numpad2:'Digit2',Numpad3:'Digit3',NumpadEnter:'Enter'};
 window.addEventListener('keydown',e=>{
  if(!loaded||e.altKey||e.ctrlKey||e.metaKey)return;
  let k=aliases[e.code]||e.code;
@@ -2090,7 +2090,7 @@ window.addEventListener('keydown',e=>{
  else if(phase==='select')selectInput(k);
  else if(k==='Escape'||k==='KeyP')pause();
  else if(k==='KeyQ'&&(phase==='home'||phase==='result'||paused))enterSelect();
- else if((k==='KeyH'||k==='KeyL')&&phase==='home')previewSpecial(Number(k==='KeyL'));
+ else if((k==='KeyL'||k==='Digit3')&&phase==='home')previewSpecial(Number(k==='Digit3'));
  else if(k==='Enter'||k==='Space')start();
  else if(!paused&&(phase==='intro'||phase==='play')){
   held.add(k);if(phase==='play')pressed.add(k)

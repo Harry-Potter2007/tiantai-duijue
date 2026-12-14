@@ -48,11 +48,11 @@ class Page {
   // 客机走位 + 出拳，让画面动起来
   await b.eval("window.NETKEYS.add('ArrowLeft');window.netSendKeys()");
   await wait(500);
-  await b.eval("window.NETKEYS.delete('ArrowLeft');window.NETKEYS.add('KeyJ');window.netSendKeys()");
+  await b.eval("window.NETKEYS.delete('ArrowLeft');window.NETKEYS.add('Digit1');window.netSendKeys()");
   await wait(180);
   await a.shot('D:/computerwork/projects/game/shots/host.png');
   await b.shot('D:/computerwork/projects/game/shots/guest.png');
-  await b.eval("window.NETKEYS.delete('KeyJ');window.netSendKeys()");
+  await b.eval("window.NETKEYS.delete('Digit1');window.netSendKeys()");
 
   console.log('房主血量:', await a.eval("players.map(p=>Math.round(p.hp)).join('/')"));
   console.log('客机血量:', await b.eval("players.map(p=>Math.round(p.hp)).join('/')"));

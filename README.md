@@ -2,7 +2,7 @@
 
 一个运行在浏览器里的 16:9 横版格斗小游戏，原本是单文件 HTML（84MB，素材全部 base64 内嵌），现在拆分为可部署工程，并自己实现了 WebSocket 房间联机，支持两人异地对战。
 
-**在线试玩**：<https://rooftop-fight-online.app.workbuddy.host/?sharecode=YYB7NETV7Y>
+**原版在线试玩（键位以部署版本为准）**：<https://rooftop-fight-online.app.workbuddy.host/?sharecode=YYB7NETV7Y>
 
 ## 联机对战
 
@@ -18,9 +18,11 @@
 | 移动 | A / D | ← / → |
 | 跳跃 | W | ↑ |
 | 防御 | S | ↓ |
-| 拳 | F | J |
-| 腿 | G | K |
-| 必杀 | H | L |
+| 拳 | J | 1 |
+| 腿 | K | 2 |
+| 必杀 | L | 3 |
+
+2P 同时支持数字行和小键盘。选角时，1P 用 J 确认、L 试听，2P 用 1 确认、3 试听。
 
 先胜两局，每人 200 体力，每局 60 秒，超时体力多者胜。
 按住防御减伤，命中前一瞬防御可完美格挡；能量满后按必杀键释放，每人每回合一次。

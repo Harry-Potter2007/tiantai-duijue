@@ -51,7 +51,7 @@ class Page {
   await wait(250);
   console.log('房主换 1P 后双方 draft:', await a.eval("JSON.stringify(draft)"), '/', await b.eval("JSON.stringify(draft)"));
 
-  await b.press('KeyJ'); await wait(100); await b.release('KeyJ');
+  await b.press('Digit1'); await wait(100); await b.release('Digit1');
   await wait(250);
   console.log('ready 房主/客机:', await a.eval("JSON.stringify(ready)"), '/', await b.eval("JSON.stringify(ready)"));
 
@@ -63,7 +63,7 @@ class Page {
   /* ── 2P 必杀 ── */
   await a.eval("players[1].power=100;players[1].specialSpent=false");
   await wait(150);
-  await b.press('KeyL'); await wait(120); await b.release('KeyL');
+  await b.press('Digit3'); await wait(120); await b.release('Digit3');
   await wait(600);
   const st = await a.eval("JSON.stringify({spent:players[1].specialSpent,cast:players[1].cast,ride:players[1].ride})");
   console.log('2P 必杀:', st);

@@ -46,10 +46,10 @@ class Page {
   // 客机出招，制造画面变化
   await b.eval("window.NETKEYS.add('ArrowLeft');window.netSendKeys()");
   await wait(420);
-  await b.eval("window.NETKEYS.delete('ArrowLeft');window.NETKEYS.add('KeyK');window.netSendKeys()");
+  await b.eval("window.NETKEYS.delete('ArrowLeft');window.NETKEYS.add('Digit2');window.netSendKeys()");
   await wait(160);
   await b.shot('D:/computerwork/projects/game/shots/guest-play.png');
-  await b.eval("window.NETKEYS.delete('KeyK');window.netSendKeys()");
+  await b.eval("window.NETKEYS.delete('Digit2');window.netSendKeys()");
 
   console.log('客机 RTT:', await b.eval("document.getElementById('npRtt').textContent"));
   console.log('客机错误:', await b.eval("(window.__errs||[]).join(' | ')") || '无');

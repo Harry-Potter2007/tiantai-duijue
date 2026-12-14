@@ -83,9 +83,9 @@ class Page {
   console.log('位置同步 房主/客机:', Math.round(ax), '/', Math.round(bx), Math.abs(ax - bx) < 40 ? '✔' : '✘');
 
   // 客机出拳
-  await b.eval("window.NETKEYS.add('KeyJ'); window.netSendKeys();");
+  await b.eval("window.NETKEYS.add('Digit1'); window.netSendKeys();");
   await wait(300);
-  await b.eval("window.NETKEYS.delete('KeyJ'); window.netSendKeys();");
+  await b.eval("window.NETKEYS.delete('Digit1'); window.netSendKeys();");
   const p2act = await a.eval("players[1].action");
   console.log('房主侧 2P 动作:', p2act, p2act ? '✔ 收到指令' : '（已结束，属正常）');
 

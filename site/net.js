@@ -27,25 +27,45 @@ window.netSendKeys = function () {
 };
 
 /* ── 客机拦截本地按键，只上行不本地处理 ── */
-const GAME_KEYS = new Set(['KeyA', 'KeyD', 'KeyW', 'KeyS', 'KeyF', 'KeyG', 'KeyH',
-  'KeyJ', 'KeyK', 'KeyL', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown',
-  'Enter', 'Space', 'Escape', 'KeyC', 'KeyQ', 'KeyP', 'KeyM', 'KeyV', 'Numpad1', 'Numpad2', 'Numpad3', 'NumpadEnter']);
-addEventListener('keydown', e => {
-  if (role !== 'guest' || !GAME_KEYS.has(e.code)) return;
-  e.stopImmediatePropagation(); e.preventDefault();
-  try { if (typeof unlock === 'function') unlock(); } catch (err) { }
-  if (e.repeat) return;
-  window.NETKEYS.add(e.code); window.netSendKeys();
-}, true);
-addEventListener('keyup', e => {
-  if (role !== 'guest' || !GAME_KEYS.has(e.code)) return;
+// 本机与联机共用 game.js 的键位。小键盘和数字行映射到同一个动作。
+const guestKeys = new Set(keys[1]);
+const gameKeys = new Set([...valid, 'Enter', 'Space', 'Escape', 'KeyC', 'KeyQ', 'KeyP', 'KeyM', 'KeyV']);
+const physical = new Set();
+function routeKey(e) {
+  const k = aliases[e.code] || e.code;
+  if (role === 'host' && peerIn && guestKeys.has(k)) {
+    e.stopImmediatePropagation();
+    if (e.target.tagName !== 'INPUT') e.preventDefault();
+    return;
+  }
+  if (role !== 'guest' || !gameKeys.has(k)) return;
   e.stopImmediatePropagation();
-  window.NETKEYS.delete(e.code); window.netSendKeys();
-}, true);
+  if (e.target.tagName === 'INPUT' && e.type === 'keydown') return;
+  e.preventDefault();
+  if (!guestKeys.has(k) || e.repeat) return;
+  if (e.type === 'keydown') {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    unlock();
+    if (phase === 'select' && k === keys[1][6]) { audition(1); return; }
+    physical.add(e.code);
+  } else {
+    physical.delete(e.code);
+  }
+  window.NETKEYS = new Set([...physical].map(code => aliases[code] || code));
+  window.netSendKeys();
+}
+addEventListener('keydown', routeKey, true);
+addEventListener('keyup', routeKey, true);
+addEventListener('blur', () => {
+  if (role !== 'guest') return;
+  physical.clear(); window.NETKEYS.clear(); window.netSendKeys();
+});
 
 /* ── 样式 ── */
 const CSS = `
-#netbtn{position:fixed;right:14px;bottom:14px;z-index:120;display:flex!important;align-items:center;gap:7px;
+/* 将联机入口放到操作栏上方，避免遮住 2P 的数字键提示。 */
+:root{--net-bottom:max(12px,calc((100dvh - min(56.25vw,100dvh))/2 + min(5.42vw,9.64dvh) + 7px))}
+#netbtn{position:fixed;right:14px;bottom:var(--net-bottom);z-index:120;display:flex!important;align-items:center;gap:7px;
  padding:9px 14px;border:2px solid #5b7fb8;border-radius:9px;background:linear-gradient(#26354f,#151d31);
  color:#a8d8ff;font:600 14px/1 "Microsoft YaHei",sans-serif;letter-spacing:1px;cursor:pointer;
  box-shadow:0 4px 14px #0009;transition:.15s}
@@ -54,7 +74,8 @@ const CSS = `
 #netbtn .dot{width:7px;height:7px;border-radius:50%;background:#5a6a80}
 #netbtn.on .dot{background:#5ce07f;box-shadow:0 0 8px #5ce07f}
 #netpanel,#netpanel *{position:static!important;float:none;box-sizing:border-box;font-family:"Microsoft YaHei",sans-serif}
-#netpanel{position:fixed!important;right:14px;bottom:62px;z-index:121;width:296px;display:none;
+#netpanel{position:fixed!important;right:14px;bottom:calc(var(--net-bottom) + 48px);z-index:121;width:296px;display:none;
+ max-height:calc(100dvh - var(--net-bottom) - 56px);overflow:auto;
  padding:15px 16px 13px;border:2px solid #4b6fa8;border-radius:12px;background:#0c1224f5;
  color:#dbe8ff;font:13px/1.65 "Microsoft YaHei",sans-serif;box-shadow:0 10px 34px #000c}
 #netpanel.show{display:block}
@@ -132,6 +153,7 @@ function showRoom(on) {
 /* ── 连接 ── */
 function closeSocket() {
   if (ws) { try { ws.onclose = null; ws.close(); } catch (e) { } }
+  physical.clear(); lastKeyStr = '';
   ws = null; window.NETC.open = false;
   clearInterval(pinging);
 }
@@ -167,7 +189,7 @@ function onMessage(d) {
     case 'room':
       role = 'host'; window.NETROLE = 'host'; code = d.code; peerIn = false; window.NETPEER = false;
       $('npCodeShow').textContent = code;
-      $('npRoleTip').textContent = '把房间码发给好友';
+      $('npRoleTip').textContent = '1P 房主 · J 拳 / K 腿 / L 必杀';
       $('npCopy').textContent = '复制邀请链接';
       setState('等待对手加入…');
       showRoom(true); startSnapLoop();
@@ -176,7 +198,7 @@ function onMessage(d) {
     case 'joined':
       role = 'guest'; window.NETROLE = 'guest'; code = d.code;
       $('npCodeShow').textContent = code;
-      $('npRoleTip').textContent = '已加入好友的房间';
+      $('npRoleTip').textContent = '2P 客机 · 1 拳 / 2 腿 / 3 必杀';
       $('npCopy').style.display = 'none';
       setState('已连接房主，等待开始');
       bot = false; sync();
@@ -193,6 +215,7 @@ function onMessage(d) {
         if (role === 'host') sendMatchIfPlaying();
       } else {
         setState('对手已离开');
+        for (const k of window.NETKEYS) { held.delete(k); pressed.delete(k); }
         window.NETKEYS.clear();
         if (role === 'host') { bot = true; sync(); toast('对手已离开，已切换为电脑陪练', true); }
         else toast('房主已离开房间', true);
@@ -217,7 +240,8 @@ function onMessage(d) {
       toast(d.m || '房主已关闭房间', true);
       break;
     case 'k': {
-      const next = new Set(d.d || []);
+      if (role !== 'host' || !Array.isArray(d.d)) break;
+      const next = new Set(d.d.filter(k => guestKeys.has(k)));
       const prev = window.NETKEYS;
       if (role === 'host') {
         for (const k of prev) if (!next.has(k)) held.delete(k);
@@ -273,7 +297,7 @@ window.sound = function (id) {
 };
 
 /* ── 选角：客机按键只驱动 2P ── */
-const SEL_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'KeyJ', 'KeyL']);
+const SEL_KEYS = new Set([keys[1][0], keys[1][1], keys[1][4]]);
 function guestSelectKey(k) {
   if (!SEL_KEYS.has(k)) return;
   if (typeof selectInput !== 'function') return;
@@ -333,7 +357,7 @@ function applyMatch(d) {
   _setup(false);
   if (d.score) score = d.score.slice();
   if (d.round) round = d.round;
-  window.NETKEYS.clear(); lastKeyStr = '';
+  physical.clear(); window.NETKEYS.clear(); lastKeyStr = '';
   if (role === 'guest') panel.classList.remove('show');
   sync();
 }
