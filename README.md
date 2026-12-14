@@ -6,7 +6,7 @@
 
 ## 联机对战
 
-![联机对战](docs/netplay.png)
+![联机对战](docs/netplay.webp)
 
 1. 打开游戏，点右下角「联机」→「创建房间」，得到 4 位房间码
 2. 点「复制邀请链接」发给朋友，对方点开链接自动进房
@@ -30,11 +30,11 @@
 
 选角界面（双方独立选择，实时同步）：
 
-![](docs/join-room.png)
+![](docs/join-room.webp)
 
 2P 释放必杀（骑扫帚 10 秒，客机画面同步）：
 
-![](docs/special.png)
+![](docs/special.webp)
 
 </details>
 
