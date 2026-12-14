@@ -1,0 +1,13 @@
+# 依赖
+node_modules/
+
+# WorkBuddy 内部状态
+.workbuddy/
+*.genie
+
+# 测试用浏览器配置
+.chrome-*/
+.chrome-test/
+
+# 原始截图（README 只用 docs/ 下优化过的）
+shots/

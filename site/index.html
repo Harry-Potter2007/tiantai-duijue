@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>天台对决 · 狂暴版</title>
+<style>
+@font-face{font-family:Pixel;src:url(font.woff2) format("woff2")}
+*{box-sizing:border-box;user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent}
+body{background:#0b0819;margin:0;display:grid;place-items:center;height:100dvh;overflow:hidden;color:white;font-family:Pixel,"Microsoft YaHei",sans-serif}
+main{position:relative;width:min(100vw,177.77778dvh);aspect-ratio:16/9;container-type:inline-size;overflow:hidden}
+canvas{display:block;width:100%;height:100%}
+button{position:absolute;display:flex;justify-content:center;align-items:center;cursor:pointer;font:inherit;background:transparent;color:inherit;border:none;padding:0;outline-offset:.25cqw}
+button:focus-visible{outline:.21cqw solid #fff}
+button:active{translate:0 .22cqw}
+[hidden]{display:none!important}
+#start{width:22.8%;height:8.7%;left:38.6%;top:75.8%;background:#160d25;clip-path:polygon(0 16%,3.5% 16%,3.5% 0,96.5% 0,96.5% 16%,100% 16%,100% 84%,96.5% 84%,96.5% 100%,3.5% 100%,3.5% 84%,0 84%);color:#261328;gap:1.15cqw;padding-bottom:.52cqw;isolation:isolate}
+#start:before{position:absolute;content:"";inset:.32cqw .33cqw .52cqw;background:linear-gradient(#fff7ac 0 9%,#ffe967 9% 50%,#ffd13c 50% 90%,#fe8a30 90%);clip-path:polygon(0 14%,3% 14%,3% 0,97% 0,97% 14%,100% 14%,100% 86%,97% 86%,97% 100%,3% 100%,3% 86%,0 86%);z-index:-1}
+#start:hover:before,#start:focus-visible:before{filter:brightness(1.18)}
+#start b{font-size:2.47cqw;letter-spacing:.09em;-webkit-text-stroke:.06cqw}
+#start i{width:1cqw;height:1.36cqw;background:#2c142a;clip-path:polygon(0 0,33% 0,33% 16%,66% 16%,66% 33%,100% 33%,100% 67%,66% 67%,66% 84%,33% 84%,33% 100%,0 100%);animation:shift .8s infinite alternate steps(2)}
+@keyframes shift{to{translate:.28cqw}}
+#start span{font-size:1.26cqw;line-height:1.52cqw;border:.16cqw solid;padding:0 .38cqw;box-shadow:0 .14cqw}
+.tools{position:absolute;left:43%;width:14%;bottom:2.05%;display:flex;justify-content:center;gap:1.1cqw}
+.tools button{position:relative;width:3.25cqw;height:3.25cqw;background:#211934;border:.15cqw solid #756181;box-shadow:0 .2cqw 0 #080719}
+.tools button:hover{color:#ffda42;border-color:#ffda42}
+.tools svg{width:1.65cqw;height:1.65cqw;fill:currentColor}
+#mode{left:46%;width:8%;top:86%;height:3.8%;font-size:1.36cqw;white-space:nowrap;gap:.6cqw;color:#fff6e0;text-shadow:0 .18cqw #130a24}
+#mode::before{content:'◀';font:normal .74cqw sans-serif}
+#mode::after{content:'▶';font:normal .74cqw sans-serif}
+#mode:hover{color:#ffdb42}
+#cover{position:absolute;inset:0;background:#100b23bd;display:grid;place-items:center}
+article{width:54cqw;background:#16112bf7;border:.25cqw solid #b7a4dc;box-shadow:0 0 0 .45cqw #10091e,0 .9cqw 0 .45cqw #10091ea6;position:relative;text-align:center;padding:2.1cqw 2.9cqw;font-size:1.66cqw;line-height:1.6}
+h1{margin:0 0 1.25cqw;font-size:3.3cqw;color:#ffda43;line-height:1.4}
+table{width:100%;border-collapse:collapse;font-size:1.65cqw}
+th,td{padding:.44cqw .3cqw;border-bottom:.13cqw solid #403656;font-weight:normal}
+th{color:#cabcef;font-size:1.39cqw}
+tr:nth-child(2){color:#57e4ff}tr:nth-child(3){color:#ff925c}
+p{margin:1.45cqw 0;font-size:1.5cqw;text-align:left;color:#f9f5ff;line-height:1.85}
+em{color:#ffd556;font-style:normal}
+.buttons{display:flex;gap:1.6cqw;justify-content:center}
+.buttons button{position:relative;font-size:1.8cqw;padding:.5cqw 2.4cqw;background:#453966;box-shadow:0 .3cqw #0b0617}
+.buttons button:hover{filter:brightness(1.2)}
+#resume{background:#ffd43f;color:#21112a}
+#loading{position:absolute;inset:0;background:#19102c;display:grid;place-items:center;font-size:2.25cqw;letter-spacing:.22em}
+.pick{top:4%;height:4.45%;background:#18112ef5;color:#fff7db;gap:.4cqw;
+  border:.13cqw solid #9d91b9;box-shadow:0 .21cqw 0 #10091f;font-size:1.34cqw;white-space:nowrap}
+.pick b{font:inherit;line-height:1.45cqw;padding:0 .28cqw;background:#ece7ff;color:#160c28;box-shadow:0 .12cqw #aea4c4}
+.pick:hover,.pick:focus-visible{color:#ffdc51;border-color:#ffdc51}
+#choose{left:23%;width:5.1%;font-size:1.18cqw}
+#peek,#rightPeek{left:30.85%;width:8.05%;border-color:#ffdb56;color:#ffdc56;font-size:1.19cqw}
+#rightPeek{left:61.1%}
+#peek b,#rightPeek b{background:#ffdb56;box-shadow:0 .12cqw #ca8717}
+.buttons button{padding:.5cqw 1.1cqw;white-space:nowrap}
+.selecting #start{top:74.6%;left:39.2%;width:21.6%}
+.selecting #start b{font-size:2.19cqw}
+.selecting nav{bottom:2.12%}
+.selecting #help{display:none}
+#selection button{white-space:nowrap}
+#selection .command{top:3.2%;height:6.2%;font-size:1.6cqw;padding:.3cqw 1cqw;gap:.78cqw;color:#f8f4ff;
+ background:#231c40;border:.14cqw solid #655c88;box-shadow:0 .25cqw #08051b}
+#exitSelect{left:3.6%}
+#changeMode{right:3.6%}
+#selection kbd{display:inline-block;font:inherit;font-size:1.25cqw;min-width:1.95cqw;padding:.08cqw .33cqw;
+ background:#ede8fe;color:#211933;box-shadow:0 .23cqw #9387ad;line-height:1.63cqw}
+#choices button{width:6.95%;height:12.4%;top:71.6%;border:0}
+#choices button:hover,#choices button:focus-visible{box-shadow:inset 0 0 0 .34cqw #fff6af;background:#ffdb421b}
+#selection .command:hover,#instructions button:hover,#selection button:focus-visible{color:#ffdd52;border-color:#ffdd52}
+#instructions{position:absolute;inset:90.1% 0 0;pointer-events:none}
+.hints{position:absolute;top:0;height:100%;width:38%;display:flex;align-items:center;justify-content:center;gap:1.55cqw}
+.hints:last-child{right:0}
+.hints button,.hints span{position:relative;display:flex;align-items:center;gap:.32cqw;font-size:1.43cqw;color:#f7f0ff}
+.hints button{height:80%;pointer-events:auto}
+.hints kbd:last-of-type{margin-right:.25cqw}
+#choose.result{top:67%;left:44%!important;width:12%;height:5%;font-size:1.6cqw}
+#credits{display:block;color:#c6bada;margin-top:.35cqw}
+article{width:59cqw;padding:1.4cqw 2.7cqw}
+article p{margin:1cqw 0;line-height:1.65}
+
+</style>
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+</head>
+<body>
+<main>
+<canvas width="1440" height="810" aria-label="天台对决，校园格斗"></canvas>
+<button id="start"><i></i><b>开始对战</b><span>ENTER</span></button>
+<button id="mode" title="切换对手（C 键）">双人对战</button>
+<button id="choose" class="pick" hidden><b>Q</b>选角</button>
+<button id="peek" class="pick" hidden><b>H</b><span>预览必杀</span></button>
+<button id="rightPeek" class="pick" hidden><b>L</b><span>预览必杀</span></button>
+<section id="selection" aria-label="角色选择" hidden>
+ <button id="exitSelect" class="command"><kbd>ESC</kbd>返回首页</button>
+ <button id="changeMode" class="command"><kbd>C</kbd><span>双人对战</span></button>
+ <div id="choices"></div>
+ <div id="instructions"></div>
+</section>
+<nav class="tools">
+<button id="audio" title="音效与音乐 (M)" aria-label="切换声音"><svg viewBox="0 0 24 24"><path d="M2 9h4V7h3V5h3V3h2v18h-2v-2H9v-2H6v-2H2z"/><path id="waves" d="M16 8h2v2h1v4h-1v2h-2v-3h1v-2h-1zM18 4h2v2h2v3h1v6h-1v3h-2v2h-2v-3h2v-3h1v-4h-1V7h-2z"/><path id="mute" style="display:none" d="M16 8h2v2h3V8h2v3h-2v2h2v3h-2v-2h-3v2h-2v-3h2v-2h-2z"/></svg></button>
+<button id="help" title="操作说明 (Esc)" aria-label="操作说明与暂停"><svg viewBox="0 0 24 24"><path id="info" d="M7 3h10v2h2v6h-2v2h-3v3h-4v-5h3V9h2V7H9v2H5V5h2zM10 18h4v4h-4z"/><path id="pause" style="display:none" d="M5 4h5v16H5zM14 4h5v16h-5z"/></svg></button>
+<button id="full" title="全屏 (V)" aria-label="切换全屏"><svg viewBox="0 0 24 24"><path d="M2 2h8v3H5v5H2zM14 2h8v8h-3V5h-5zM2 14h3v5h5v3H2zM19 14h3v8h-8v-3h5z"/></svg></button>
+</nav>
+<div id="cover" hidden>
+<article role="dialog" aria-modal="true" aria-labelledby="title">
+<h1 id="title">操作说明</h1>
+<table><tr><th>角色</th><th>移动</th><th>跳跃</th><th>防御</th><th>拳</th><th>腿</th><th>必杀</th></tr>
+<tr><td id="leftName">鹿鸽</td><td>A D</td><td>W</td><td>S</td><td>F</td><td>G</td><td>H</td></tr>
+<tr><td id="rightName">奶龙</td><td>← →</td><td>↑</td><td>↓</td><td>J</td><td>K</td><td>L</td></tr></table>
+<p><em>先胜两局</em>　每人 200 体力，每局 60 秒，超时体力多者胜。<br>
+<em>连续技</em>　直拳命中后快按拳或腿追击，跳起攻击可飞踢。<br>
+<em>格挡</em>　按住防御减伤，在命中前一瞬防御可完美格挡。<br>
+<em>必杀</em>　满能量按 H 或 L 打断连击，浮空时落地即放。<br>
+<em>次数</em>　每人每回合一次，奶龙可在能量攒满后再次释放。<br>
+<em>霸体</em>　释放后 0.4 秒内不会被打断或击退，仍会扣血。<br>
+<span id="skills"></span><br><span id="details"></span>
+<small id="credits">鹿鸽和望前臣的游戏语音均为合成配音。</small></p>
+<div class="buttons"><button id="resume">返回</button><button id="reset">重新对战</button><button id="repick">重新选角</button><button id="back">回到首页</button></div>
+</article></div>
+<div id="loading">正在进入天中校园…</div>
+</main>
+
+<script>window.__errs=[];addEventListener("error",e=>window.__errs.push((e.message||"")+" @"+(e.filename||"").split("/").pop()+":"+e.lineno));</script>
+<script src="game.js"></script>
+<script src="net.js"></script>
+</body>
+</html>

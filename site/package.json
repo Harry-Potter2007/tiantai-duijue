@@ -1,0 +1,13 @@
+{
+  "name": "tiantai-duijue-online",
+  "version": "1.0.0",
+  "private": true,
+  "description": "天台对决 · 狂暴版 — 支持远程联机的浏览器格斗小游戏",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
