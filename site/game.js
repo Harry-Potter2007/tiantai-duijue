@@ -1,7 +1,7 @@
 
 'use strict';
 const files=Array.from({length:43},(_,i)=>'assets/'+String(i).padStart(2,'0')+'.webp');
-const voiceFiles={"zhu3":"audio/zhu3.mp3","zhu1":"audio/zhu1.mp3","zhu2":"audio/zhu2.mp3","zhu":"audio/zhu.mp3","rider":"audio/rider.mp3","harry":"audio/harry.mp3","fan":"audio/fan.mp3","yaru":"audio/yaru.mp3","wang":"audio/wang.mp3","join":"audio/join.mp3","special":"audio/special.mp3","win":"audio/win.mp3"};
+const voiceFiles={"zhu3":"audio/zhu3.mp3","zhu1":"audio/zhu1.mp3","zhu2":"audio/zhu2.mp3","zhu":"audio/zhu.mp3","rider":"audio/rider.mp3","riderUlt":"audio/rider-ult.m4a","harry":"audio/harry.mp3","fan":"audio/fan.mp3","yaru":"audio/yaru.mp3","wang":"audio/wang.mp3","join":"audio/join.mp3","special":"audio/special.mp3","win":"audio/win.mp3"};
 const W=1440,H=810,ground=663,step=1/120,shoutCue=1.325,shoutLength=3.12;
 const MAX_HP=200, ARMOR_TICKS=Math.round(.4/step);
 const RAGE={duration:Math.round(8/step),cut:Math.round(shoutCue/step),damage:1.25,reach:1.5};
@@ -47,7 +47,7 @@ function fighter(i){
 let demo=null;
 function setup(home=false,next=false){
  demo=null;remotePause=false;remoteVoice=null;
- stopVoice();stopBgm();zhuSeq=null;names=picks.map(n=>roster[n].name);if(!next){round=1;score=[0,0]}
+ stopVoice();stopBgm();stopUlt();zhuSeq=null;names=picks.map(n=>roster[n].name);if(!next){round=1;score=[0,0]}
  players=[fighter(0),fighter(1)];clock=60;phase=home?'home':'intro';counter=1.65;paused=false;win=-1;
  if(home)for(const p of players)if(p.lu)p.x=p.i?1066:374;
  freeze=shake=aiTime=0;shots=[];rockets=[];fx=[];aiKeys=[];aiTap=[];clearKeys();
@@ -88,7 +88,7 @@ function startSpecial(p){
  else if(p.yaru){p.cast=YARU.cut;p.cry=0;say('yaru')}
  else if(p.harry){p.cast=DOME.cut;p.cry=0;tone(523,784,.7,.16,'sine');say('harry')}
  else if(p.qin){p.cast=QIN.cut;p.cry=0;tone(262,523,.7,.18,'square')}
- else if(p.rider){counter=0;p.cast=MOTOR.cut;p.freeze=p.slow=0;say('rider');ignition()}
+ else if(p.rider){counter=0;p.cast=MOTOR.cut;p.freeze=p.slow=0;say('rider');ignition();startUlt('riderUlt')}
  else if(p.pig){p.cast=SEW.cut;p.cry=0;say('zhu3')}
  else {p.cast=FAN.cut;spellSound();say('fan')}
 }
@@ -338,7 +338,7 @@ function statusStep(p){
 let remotePause=false,remoteVoice=null;
 function netSnap(){
  return {t:Math.round(tick*1000),ph:phase,ck:Math.round(clock*1000),ct:Math.round(counter*1000),
-  sc:score,rd:round,wn:win,paused,voice:line?[line.id,Math.round(line.start*1000)]:null,bgm:bgmId,yu:yaruUsed,rv:round>0,sk:Math.round(shake*100),
+  sc:score,rd:round,wn:win,paused,voice:line?[line.id,Math.round(line.start*1000)]:null,bgm:bgmId,ult:ultId,yu:yaruUsed,rv:round>0,sk:Math.round(shake*100),
   p:players.map(q=>({hp:q.hp,pw:q.power,x:Math.round(q.x*10),y:Math.round(q.y*10),f:q.face,
    cast:q.cast,cry:Math.round(q.cry*1000),armor:q.armor,spent:q.specialSpent,combo:q.combo,link:q.link,
    glow:q.yaruGlow,base:q.rocket,arr:q.arr,
@@ -370,6 +370,9 @@ function netApply(o,dt){
  }
  if(o.bgm&&o.bgm!==bgmId&&Object.hasOwn(voiceFiles,o.bgm))startBgm(o.bgm);
  if(!o.bgm&&bgmId)stopBgm();
+ // 大招音乐同样走快照：房主一停（回合结束把 ultId 清空），客机下一帧跟着停。
+ if(o.ult&&o.ult!==ultId&&Object.hasOwn(voiceFiles,o.ult))startUlt(o.ult);
+ if(!o.ult&&ultId)stopUlt();
  if(!remotePause)bgmTick();
  // 客机位置在相邻快照之间平滑过渡。
  const k=dt?Math.min(1,dt*40):1;
@@ -583,7 +586,7 @@ function update(dt){
  shake*=Math.exp(-12*dt);
  advanceFx(dt);
  if(phase==='home'){previewStep();return}
- if(phase==='ko'||phase==='result'){stopBgm()}
+ if(phase==='ko'||phase==='result'){stopBgm();stopUlt()}
  if(phase==='result')return;
  bgmTick();
  if(zhuSeq&&line&&line.id===ZHU_SEQ[zhuSeq.i]){
@@ -637,7 +640,7 @@ function update(dt){
   win=a.hp===b.hp?-1:a.hp>b.hp?0:1;
   if(win!==-1)score[win]++;
   for(const p of players){p.dash=null;p.armor=p.rage=p.ride=0;p.pending=false;p.cry=-1}
-  if(line?.id!=='rider')stopVoice();stopBgm();phase='ko';counter=2.4;shots=[];clearKeys();sound('ko')
+  if(line?.id!=='rider')stopVoice();stopBgm();stopUlt();phase='ko';counter=2.4;shots=[];clearKeys();sound('ko')
  }
 }
 
@@ -1762,6 +1765,34 @@ function bgmTick(){
   else bgmGain.gain.value=.55*duck;
  }catch(e){bgmId=null;try{stopBgmSrc()}catch(_){}}
 }
+/* ── 小4k 大招音乐：独立声道。不走配音通道（line 存在时 tone() 会把全场合成音效压到 24%，
+   20 秒的音乐会让整局音效发闷），也不走 BGM 通道（会和猪肠姜的缝纫机 BGM 互相顶掉）。
+   联机走快照里的 ult 字段同步，与 bgm 同一套机制。回合结束即停。 ── */
+let ultSrc=null,ultGain=null,ultId=null;
+function startUlt(id){
+ const buffer=voiceBuffers[id];
+ if(!ac||!bus||!buffer)return;
+ stopUlt();
+ try{
+  ultSrc=ac.createBufferSource();ultSrc.buffer=buffer;
+  ultGain=ac.createGain();ultGain.gain.value=1;
+  ultSrc.connect(ultGain).connect(bus);ultSrc.start();
+  ultId=id;
+ }catch(e){stopUlt()}
+}
+function stopUlt(){
+ if(ultSrc){try{ultSrc.stop()}catch(e){}try{ultSrc.disconnect()}catch(e){}ultSrc=null}
+ if(ultGain){try{ultGain.disconnect()}catch(e){}ultGain=null}
+ ultId=null;
+}
+function ultTick(){
+ if(!ultSrc||!ultGain||!ac)return;
+ try{
+  const v=paused?0:1;
+  if(ultGain.gain.setTargetAtTime)ultGain.gain.setTargetAtTime(v,ac.currentTime,.12);
+  else ultGain.gain.value=v;
+ }catch(e){}
+}
 function playVoice(cue,volume){
  const buffer=voiceBuffers[cue.id];
  if(!buffer)return null;
@@ -2196,7 +2227,7 @@ function frame(now){
  acc+=Math.min(.09,(now-last)/1000);last=now;
  while(acc>=step){update(step);acc-=step}
  if(phase!==oldPhase)sync();
- syncVoice();music();draw();
+ syncVoice();ultTick();music();draw();
  if(remotePause&&localSide()===1&&phase!=='select'){
   rect(0,0,W,H,'#0c081eb0');text('房主已暂停',720,400,57,gold,10,'center',2)
  }
